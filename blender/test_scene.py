@@ -1,5 +1,6 @@
 # Tiny Blender test scene: a spinning cube, 72 frames (3 seconds at 24 fps).
 # Run: blender -b -P blender/test_scene.py
+import os
 import bpy
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -13,7 +14,9 @@ scene.render.fps = 24
 scene.frame_start = 1
 scene.frame_end = 72
 scene.render.image_settings.file_format = "PNG"
-scene.render.filepath = "//out/frame_"
+OUT = os.path.join(os.getcwd(), "blender", "out")
+os.makedirs(OUT, exist_ok=True)
+scene.render.filepath = os.path.join(OUT, "frame_")
 
 bpy.ops.mesh.primitive_cube_add(size=2, location=(0, 0, 0))
 cube = bpy.context.active_object
