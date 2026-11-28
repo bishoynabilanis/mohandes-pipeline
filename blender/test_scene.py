@@ -20,13 +20,11 @@ scene.render.filepath = os.path.join(OUT, "frame_")
 
 bpy.ops.mesh.primitive_cube_add(size=2, location=(0, 0, 0))
 cube = bpy.context.active_object
+bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"
 cube.rotation_euler = (0.0, 0.0, 0.0)
 cube.keyframe_insert(data_path="rotation_euler", frame=1)
 cube.rotation_euler = (0.0, 0.0, 6.2831853)
 cube.keyframe_insert(data_path="rotation_euler", frame=72)
-for fc in cube.animation_data.action.fcurves:
-    for kp in fc.keyframe_points:
-        kp.interpolation = "LINEAR"
 
 bpy.ops.object.light_add(type="SUN", location=(4, -4, 6))
 bpy.context.active_object.data.energy = 4.0
