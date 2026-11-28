@@ -1,0 +1,44 @@
+name: blender-scene
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/blender-scene.yml"
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Render blender/scene.py
+        shell: bash
+        run: |
+          mkdir -p out
+          START=$(date +%s)
+          set +e
+          blender -b -P blender/scene.py -- out > render.log 2>&1
+          CODE=$?
+          END=$(date +%s)
+          echo "exit code $CODE, render seconds $((END-START))" | tee -a render.log
+          tail -n 40 render.log
+          ls -l out
+          exit $CODE
+      - name: Publish mp4 and log to branch render-output
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan render-output
+          git rm -rf . > /dev/null 2>&1 || true
+          cp out/clip.mp4 . 2>/dev/null || true
+          cp render.log . 2>/dev/null || true
+          git add clip.mp4 render.log 2>/dev/null || true
+          git commit -m "render output" || true
+          git push -f origin render-output
