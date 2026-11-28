@@ -1,0 +1,28 @@
+name: blender-test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-test.yml"
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+          blender --version
+      - name: Render 3 second test clip
+        run: |
+          blender -b -P blender/test_scene.py 2>&1 | tail -n 20
+          ls blender/out | head -n 5
+          ls blender/out | wc -l
+      - name: Encode mp4
+        run: ffmpeg -y -framerate 24 -i blender/out/frame_%04d.png -pix_fmt yuv420p blender/test.mp4 && ls -l blender/test.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-test-clip
+          path: blender/test.mp4
